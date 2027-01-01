@@ -1,11 +1,10 @@
-# Builds Flamewake for every system. A tag v* also publishes the files as a release.
+# Builds Flamewake for every system. A tag v* also puts the files into a draft release: look at the pictures in seen-*, then publish it.
 name: Release
 
 on:
   workflow_dispatch:
   push:
     tags: ["v*"]
-    branches: [build]
 
 permissions:
   contents: read
@@ -76,6 +75,7 @@ jobs:
       - name: Package for Windows
         if: runner.os == 'Windows'
         run: |
+          if grep -aqiE '(vcruntime|msvcp)140' target/release/flamewake.exe; then echo 'It needs a C++ runtime that Windows does not have.'; exit 1; fi
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           iscc=$(cygpath 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe')
           [ -f "$iscc" ] || choco install innosetup -y --no-progress
@@ -114,4 +114,4 @@ jobs:
         run: |
           grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
           cd out && sha256sum flamewake-* > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" * --title "Flamewake ${GITHUB_REF_NAME#v}" --notes-file ../docs/releases/"${GITHUB_REF_NAME#v}".md
+          gh release create "$GITHUB_REF_NAME" * --draft --verify-tag --title "Flamewake ${GITHUB_REF_NAME#v}" --notes-file ../docs/releases/"${GITHUB_REF_NAME#v}".md

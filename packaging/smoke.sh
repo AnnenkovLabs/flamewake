@@ -8,7 +8,8 @@ case "$RUNNER_OS" in
     if ldd "$FLAMEWAKE_HOME/bin/flamewake" | grep 'not found'; then exit 1; fi
     Xvfb :7 -screen 0 1280x860x24 & export DISPLAY=:7
     sleep 2
-    "$FLAMEWAKE_HOME/bin/flamewake" > seen/log.txt 2>&1 & ;;
+    # A bus of its own: on the one of the build server GTK waits 25 seconds for a portal that never answers.
+    dbus-run-session -- "$FLAMEWAKE_HOME/bin/flamewake" > seen/log.txt 2>&1 & ;;
   macOS)
     hdiutil attach -nobrowse -mountpoint "$FLAMEWAKE_HOME/dmg" "$1"/*.dmg
     cp -R "$FLAMEWAKE_HOME/dmg/Flamewake.app" /Applications/
