@@ -349,11 +349,18 @@ fn a_long_past_gets_short() {
     assert_eq!(out.last().unwrap().0, "You answered: ready");
 }
 
+#[cfg(test)]
+fn blank() -> Tape {
+    let nowhere = if cfg!(windows) { "NUL" } else { "/dev/null" };
+    Tape { file: File::options().write(true).open(nowhere).unwrap(), start: Instant::now(), lines: vec![],
+        history: VecDeque::new(), recent: VecDeque::new(), memory: vec![] }
+}
+
 #[test]
 fn notes_come_back_by_their_words() {
-    let mut tape = Tape { file: File::options().write(true).open("/dev/null").unwrap(), start: Instant::now(), lines: vec![],
-        history: VecDeque::new(), recent: VecDeque::new(), memory: vec![(PathBuf::new(),
-            "- Always here.\n- Mail: Gmail in Firefox.\n  when: почт, письм, inbox, e mail\n- Music: Spotify.\n  when: музык\n".into(), UNIX_EPOCH, 0)] };
+    let mut tape = blank();
+    tape.memory = vec![(PathBuf::new(),
+        "- Always here.\n- Mail: Gmail in Firefox.\n  when: почт, письм, inbox, e mail\n- Music: Spotify.\n  when: музык\n".into(), UNIX_EPOCH, 0)];
     assert_eq!(tape.memory(), "- Always here.");
     assert_eq!(tape.recall("Открой почту, пожалуйста"), ["- Mail: Gmail in Firefox."]);
     assert!(tape.recall("подпочтовый").is_empty());
@@ -377,8 +384,7 @@ fn an_empty_run_is_no_talk() {
 
 #[test]
 fn the_last_talk_comes_back() {
-    let mut tape = Tape { file: File::options().write(true).open("/dev/null").unwrap(), start: Instant::now(), lines: vec![],
-        history: VecDeque::new(), recent: VecDeque::new(), memory: vec![] };
+    let mut tape = blank();
     let call = Call { call: 0, name: "hand", args: r#"{"seen":"empty page","doing":"write","steps":[{"text":"b"}]}"#.into(), result: "done".into(), state: "done" };
     for v in [json!({"kind":"heard","source":"partial","text":"wri"}), json!({"kind":"user","source":"typed","text":"write b"}),
         json!({"kind":"turn","text":"task: write","calls":[call]}), json!({"kind":"turn","text":"answer: ready","calls":[]}),
@@ -389,8 +395,7 @@ fn the_last_talk_comes_back() {
 
 #[test]
 fn a_call_keeps_its_state_and_old_tapes_still_read() {
-    let mut tape = Tape { file: File::options().write(true).open("/dev/null").unwrap(), start: Instant::now(), lines: vec![],
-        history: VecDeque::new(), recent: VecDeque::new(), memory: vec![] };
+    let mut tape = blank();
     let call = |result: &str, state| Call { call: 0, name: "hand", args: "{}".into(), result: result.into(), state };
     tape.remember(&json!({"calls":[call("any words", "failed")]}));
     for old in ["done", "refused at x", "error: y", "cancelled by the user", "stopped after 1 of 2 steps"] {
@@ -408,8 +413,7 @@ fn one_broken_note_file_leaves_the_others() {
     fs::write(dir.join("memory/b.md"), "- Good.\n").unwrap();
     // SAFETY: no other test reads or writes this variable.
     unsafe { std::env::set_var("FLAMEWAKE_HOME", &dir) };
-    let mut tape = Tape { file: File::options().write(true).open("/dev/null").unwrap(), start: Instant::now(), lines: vec![],
-        history: VecDeque::new(), recent: VecDeque::new(), memory: vec![] };
+    let mut tape = blank();
     assert!(tape.refresh());
     fs::remove_dir_all(dir).unwrap();
     assert_eq!(tape.memory(), "- Good.");
