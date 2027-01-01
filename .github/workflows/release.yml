@@ -26,8 +26,10 @@ jobs:
     env:
       MACOSX_DEPLOYMENT_TARGET: "14.0"
       # Without this the speech library is tuned to the processor of the build server and crashes on others.
-      TRANSCRIBE_CMAKE_ARGS: ${{ !startsWith(matrix.os, 'macos') && '-DGGML_NATIVE=OFF -DGGML_SSE42=ON -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_BMI2=ON -DGGML_FMA=ON -DGGML_F16C=ON' || '' }}
-      # Windows has no C++ runtime of its own.
+      # Windows has no C++ runtime of its own, so it goes inside, here and in RUSTFLAGS.
+      TRANSCRIBE_CMAKE_ARGS: >-
+        ${{ !startsWith(matrix.os, 'macos') && '-DGGML_NATIVE=OFF -DGGML_SSE42=ON -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_BMI2=ON -DGGML_FMA=ON -DGGML_F16C=ON' || '' }}
+        ${{ matrix.name == 'windows-x64' && '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded' || '' }}
       RUSTFLAGS: ${{ matrix.name == 'windows-x64' && '-C target-feature=+crt-static' || '' }}
       FLAMEWAKE_HOME: ${{ github.workspace }}/home
     defaults:
