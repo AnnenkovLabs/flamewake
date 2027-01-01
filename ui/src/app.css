@@ -70,7 +70,7 @@ ul, ol { list-style: none; }
 .chrome { position: absolute; left: 0; right: 0; top: 0; height: 64px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 20px 0 28px; }
 .chrome > * { pointer-events: none; }
 .chrome button { pointer-events: auto; }
-.brand { display: flex; align-items: center; height: 24px; }
+.brand { display: flex; align-items: center; height: 24px; color: var(--gold); font-weight: 300; }
 .brand .metal-fx-text, .brand canvas { pointer-events: none; }
 .brand[data-hidden="true"] { visibility: hidden; }
 .rooms { display: flex; gap: 6px; }

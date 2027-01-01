@@ -7,7 +7,7 @@ import { Caps } from "./ui";
 import { onLevel, patch, pressAt, SAY_LIMIT, say, send, setSetting, useStore } from "./core";
 import { keyName, useWords } from "./words";
 import { Fuse, Notices } from "./Chips";
-import "./metal";
+import { canMetal } from "./metal";
 
 /** Holding the round button, or Space on it, talks. `hold` is shared with the first evening. */
 export function RoundButton({ metal = true, size = 68 }: { metal?: boolean; size?: number }) {
@@ -75,7 +75,7 @@ export function RoundButton({ metal = true, size = 68 }: { metal?: boolean; size
       </svg>
     </button>
   );
-  return metal ? (
+  return metal && canMetal ? (
     <MetalFx variant="circle" preset="gold" theme="dark" borderRadius={size / 2} ringCssPx={6} disableGlow className="molten" style={{ borderRadius: "50%" }}>{btn}</MetalFx>
   ) : btn;
 }

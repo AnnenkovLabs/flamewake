@@ -20,7 +20,8 @@ esac
 program=$!
 sleep 25
 case "$RUNNER_OS" in
-  Linux) import -window root seen/screen.png ;;
+  # A page that fell leaves one flat colour.
+  Linux) import -window root seen/screen.png; [ "$(identify -format %k seen/screen.png)" -gt 500 ] ;;
   macOS) screencapture -x seen/screen.png || true ;;
   Windows) powershell -Command 'Add-Type -A System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save("seen\screen.png")' || true ;;
 esac

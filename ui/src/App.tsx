@@ -7,6 +7,7 @@ import { fireMayStart, openFireGate, startFire } from "./fire";
 import { Cross, Minimize } from "./icons";
 import { Evening, EveningBar, steps } from "./Evening";
 import { Memory } from "./Memory";
+import { canMetal } from "./metal";
 import { Settings } from "./Settings";
 import { Talk } from "./Talk";
 import { useWords } from "./words";
@@ -34,7 +35,7 @@ function Nav() {
   };
   return (
     <header className="chrome" onPointerDown={drag}>
-      <div className="brand" data-hidden={view === "e1"}><MetalText font="300 17px/1.2 Geologica, sans-serif" color="#ffc06a" strength={0.7} metalOpacity={0.55} innerShadow={null}>Flamewake</MetalText></div>
+      <div className="brand" data-hidden={view === "e1"}>{canMetal ? <MetalText font="300 17px/1.2 Geologica, sans-serif" color="#ffc06a" strength={0.7} metalOpacity={0.55} innerShadow={null}>Flamewake</MetalText> : "Flamewake"}</div>
       {evening ? (
         <ol className="steps" aria-label={w.evening.stepsLabel}>
           {steps.map((s, i) => {
