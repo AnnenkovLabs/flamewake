@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Flamewake
+Exec=flamewake
+Icon=flamewake
+Terminal=false
+Categories=Utility;
+StartupWMClass=flamewake
