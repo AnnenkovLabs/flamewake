@@ -8,7 +8,34 @@
 
 ## Instalação
 
-No Linux com [Hyprland](https://hypr.land) 0.57 ou mais novo:
+Baixe, abra, e ele mostra o resto: pede uma chave do [Fireworks](https://app.fireworks.ai/settings/users/api-keys) e baixa os modelos de fala (uns 750 MB).
+
+| | | |
+| :--- | :--- | :--- |
+| **macOS 14** | [Apple silicon](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-macos-arm64.dmg) · [Intel](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-macos-x64.dmg) | Arraste para Aplicativos. Na primeira vez, abra Ajustes do Sistema > Privacidade e Segurança e clique em **Abrir Mesmo Assim**. |
+| **Windows 11** | [x64](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-windows-x64.exe) | Se o Windows perguntar, clique em **Mais informações** e depois em **Executar assim mesmo**. |
+| **Linux** | [x64](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-linux-x64.tar.gz) | Precisa do [Hyprland](https://hypr.land) 0.57 ou mais novo. |
+
+No Arch:
+
+```bash
+sudo pacman -S --needed base-devel webkit2gtk-4.1 pipewire vulkan-icd-loader
+```
+
+```bash
+mkdir -p ~/.local && curl -fL https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-linux-x64.tar.gz | tar -xzC ~/.local
+```
+
+<details>
+<summary><b>Compilar você mesmo</b></summary>
+
+<br>
+
+No Arch:
+
+```bash
+sudo pacman -S --needed base-devel rust cmake clang npm shaderc vulkan-headers spirv-headers webkit2gtk-4.1 pipewire
+```
 
 ```bash
 git clone https://github.com/AnnenkovLabs/flamewake.git
@@ -16,25 +43,7 @@ cd flamewake
 ./install.sh
 ```
 
-Depois abra o **Flamewake** no menu de programas. Ele pede uma chave do [Fireworks](https://app.fireworks.ai/settings/users/api-keys), baixa os modelos de fala (uns 750 MB) e mostra o resto.
-
-<details>
-<summary><b>O que a compilação precisa no Arch</b></summary>
-
-<br>
-
-```bash
-sudo pacman -S --needed base-devel rust cmake clang npm shaderc vulkan-headers spirv-headers webkit2gtk-4.1 pipewire
-```
-
-</details>
-
-<details>
-<summary><b>macOS 14 e Windows 11</b></summary>
-
-<br>
-
-Essas versões ainda são iniciais e são compiladas à mão, com [Rust](https://rustup.rs) e [Node.js](https://nodejs.org):
+No macOS e no Windows, com [Rust](https://rustup.rs), [CMake](https://cmake.org) e [Node.js](https://nodejs.org):
 
 ```bash
 git clone https://github.com/AnnenkovLabs/flamewake.git

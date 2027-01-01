@@ -17,7 +17,6 @@ bytemuck = { version = "1.25.2", features = ["derive"] }
 bytes = "1"
 compio = { version = "0.19", features = ["macros", "time", "net", "tls", "rustls", "signal"] }
 cyper-core = "0.9"
-exn = "0.4"
 fast_image_resize = "6"
 futures-channel = "0.3"
 futures-util = "0.3"

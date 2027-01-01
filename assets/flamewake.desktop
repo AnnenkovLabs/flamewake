@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Flamewake
-Exec=flamewake
+Exec=sh -c "exec ~/.local/bin/flamewake"
 Icon=flamewake
 Terminal=false
 Categories=Utility;

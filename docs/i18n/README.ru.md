@@ -8,7 +8,34 @@
 
 ## Установка
 
-На Linux с [Hyprland](https://hypr.land) 0.57 или новее:
+Скачай, открой, и дальше он всё покажет сам: попросит ключ [Fireworks](https://app.fireworks.ai/settings/users/api-keys) и загрузит модели для речи (около 750 МБ).
+
+| | | |
+| :--- | :--- | :--- |
+| **macOS 14** | [Apple silicon](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-macos-arm64.dmg) · [Intel](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-macos-x64.dmg) | Перетащи его в «Программы». При первом запуске открой «Системные настройки» > «Конфиденциальность и безопасность» и нажми **Всё равно открыть**. |
+| **Windows 11** | [x64](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-windows-x64.exe) | Если Windows переспросит, нажми **Подробнее**, а затем **Выполнить в любом случае**. |
+| **Linux** | [x64](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-linux-x64.tar.gz) | Нужен [Hyprland](https://hypr.land) 0.57 или новее. |
+
+На Arch:
+
+```bash
+sudo pacman -S --needed base-devel webkit2gtk-4.1 pipewire vulkan-icd-loader
+```
+
+```bash
+mkdir -p ~/.local && curl -fL https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-linux-x64.tar.gz | tar -xzC ~/.local
+```
+
+<details>
+<summary><b>Собрать самому</b></summary>
+
+<br>
+
+На Arch:
+
+```bash
+sudo pacman -S --needed base-devel rust cmake clang npm shaderc vulkan-headers spirv-headers webkit2gtk-4.1 pipewire
+```
 
 ```bash
 git clone https://github.com/AnnenkovLabs/flamewake.git
@@ -16,25 +43,7 @@ cd flamewake
 ./install.sh
 ```
 
-Потом открой **Flamewake** в меню программ. Он попросит ключ [Fireworks](https://app.fireworks.ai/settings/users/api-keys), скачает модели для речи (около 750 МБ) и покажет остальное.
-
-<details>
-<summary><b>Что нужно для сборки на Arch</b></summary>
-
-<br>
-
-```bash
-sudo pacman -S --needed base-devel rust cmake clang npm shaderc vulkan-headers spirv-headers webkit2gtk-4.1 pipewire
-```
-
-</details>
-
-<details>
-<summary><b>macOS 14 и Windows 11</b></summary>
-
-<br>
-
-Эти версии ещё ранние, их собирают вручную с помощью [Rust](https://rustup.rs) и [Node.js](https://nodejs.org):
+На macOS и Windows, с [Rust](https://rustup.rs), [CMake](https://cmake.org) и [Node.js](https://nodejs.org):
 
 ```bash
 git clone https://github.com/AnnenkovLabs/flamewake.git

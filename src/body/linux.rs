@@ -37,7 +37,7 @@ impl Body {
     pub async fn start(events: UnboundedSender<BodyEvent>) -> Result<Self, String> {
         let plugin = Plugin::locate()?;
         if !plugin.is_loaded() {
-            return Err("The Hyprland plugin is not loaded or does not fit this Hyprland. Set it up in the settings, or run ./install.sh.".into());
+            return Err("The Hyprland plugin is not loaded or does not fit this Hyprland. Set it up in the settings.".into());
         }
         plugin.listen(events.clone())?;
         let capture = capture::start(events.clone())?;

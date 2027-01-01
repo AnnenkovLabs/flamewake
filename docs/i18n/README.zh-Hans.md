@@ -8,7 +8,34 @@
 
 ## 安装
 
-在装有 [Hyprland](https://hypr.land) 0.57 或更新版本的 Linux 上：
+下载并打开，剩下的它会带你完成：输入 [Fireworks](https://app.fireworks.ai/settings/users/api-keys) 密钥，再下载语音模型（约 750 MB）。
+
+| | | |
+| :--- | :--- | :--- |
+| **macOS 14** | [Apple 芯片](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-macos-arm64.dmg) · [Intel](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-macos-x64.dmg) | 把它拖进“应用程序”。第一次启动时，打开“系统设置”>“隐私与安全性”，点击**仍要打开**。 |
+| **Windows 11** | [x64](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-windows-x64.exe) | 如果 Windows 询问，点击**更多信息**，再点击**仍要运行**。 |
+| **Linux** | [x64](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-linux-x64.tar.gz) | 需要 [Hyprland](https://hypr.land) 0.57 或更新版本。 |
+
+在 Arch 上：
+
+```bash
+sudo pacman -S --needed base-devel webkit2gtk-4.1 pipewire vulkan-icd-loader
+```
+
+```bash
+mkdir -p ~/.local && curl -fL https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-linux-x64.tar.gz | tar -xzC ~/.local
+```
+
+<details>
+<summary><b>自己构建</b></summary>
+
+<br>
+
+在 Arch 上：
+
+```bash
+sudo pacman -S --needed base-devel rust cmake clang npm shaderc vulkan-headers spirv-headers webkit2gtk-4.1 pipewire
+```
 
 ```bash
 git clone https://github.com/AnnenkovLabs/flamewake.git
@@ -16,25 +43,7 @@ cd flamewake
 ./install.sh
 ```
 
-然后从程序菜单打开 **Flamewake**。它会要一个 [Fireworks](https://app.fireworks.ai/settings/users/api-keys) 密钥，下载语音模型（约 750 MB），再带你完成其余步骤。
-
-<details>
-<summary><b>在 Arch 上构建需要什么</b></summary>
-
-<br>
-
-```bash
-sudo pacman -S --needed base-devel rust cmake clang npm shaderc vulkan-headers spirv-headers webkit2gtk-4.1 pipewire
-```
-
-</details>
-
-<details>
-<summary><b>macOS 14 和 Windows 11</b></summary>
-
-<br>
-
-这两个版本还很早期，需要用 [Rust](https://rustup.rs) 和 [Node.js](https://nodejs.org) 自己构建：
+在 macOS 和 Windows 上，需要 [Rust](https://rustup.rs)、[CMake](https://cmake.org) 和 [Node.js](https://nodejs.org)：
 
 ```bash
 git clone https://github.com/AnnenkovLabs/flamewake.git

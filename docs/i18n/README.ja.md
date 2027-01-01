@@ -8,7 +8,34 @@
 
 ## インストール
 
-[Hyprland](https://hypr.land) 0.57以降のLinuxで:
+ダウンロードして開けば、あとは案内してくれます。[Fireworks](https://app.fireworks.ai/settings/users/api-keys)のキーを入れると、音声モデル（約750 MB）をダウンロードします。
+
+| | | |
+| :--- | :--- | :--- |
+| **macOS 14** | [Appleシリコン](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-macos-arm64.dmg) · [Intel](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-macos-x64.dmg) | 「アプリケーション」にドラッグします。初回は「システム設定」>「プライバシーとセキュリティ」を開き、**このまま開く**を押します。 |
+| **Windows 11** | [x64](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-windows-x64.exe) | Windowsに確認されたら、**詳細情報**、**実行**の順に押します。 |
+| **Linux** | [x64](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-linux-x64.tar.gz) | [Hyprland](https://hypr.land) 0.57以降が必要です。 |
+
+Archの場合:
+
+```bash
+sudo pacman -S --needed base-devel webkit2gtk-4.1 pipewire vulkan-icd-loader
+```
+
+```bash
+mkdir -p ~/.local && curl -fL https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-linux-x64.tar.gz | tar -xzC ~/.local
+```
+
+<details>
+<summary><b>自分でビルドする</b></summary>
+
+<br>
+
+Archの場合:
+
+```bash
+sudo pacman -S --needed base-devel rust cmake clang npm shaderc vulkan-headers spirv-headers webkit2gtk-4.1 pipewire
+```
 
 ```bash
 git clone https://github.com/AnnenkovLabs/flamewake.git
@@ -16,25 +43,7 @@ cd flamewake
 ./install.sh
 ```
 
-そのあと、プログラムメニューから **Flamewake** を開きます。[Fireworks](https://app.fireworks.ai/settings/users/api-keys)のキーを入れると、音声モデル（約750 MB）をダウンロードし、残りを案内します。
-
-<details>
-<summary><b>Archでのビルドに必要なもの</b></summary>
-
-<br>
-
-```bash
-sudo pacman -S --needed base-devel rust cmake clang npm shaderc vulkan-headers spirv-headers webkit2gtk-4.1 pipewire
-```
-
-</details>
-
-<details>
-<summary><b>macOS 14とWindows 11</b></summary>
-
-<br>
-
-まだ初期の版で、[Rust](https://rustup.rs)と[Node.js](https://nodejs.org)を使って自分でビルドします:
+macOSとWindowsでは、[Rust](https://rustup.rs)、[CMake](https://cmake.org)、[Node.js](https://nodejs.org)を使います:
 
 ```bash
 git clone https://github.com/AnnenkovLabs/flamewake.git

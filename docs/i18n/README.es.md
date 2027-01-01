@@ -8,7 +8,34 @@
 
 ## Instalación
 
-En Linux con [Hyprland](https://hypr.land) 0.57 o posterior:
+Descárgalo, ábrelo y él te enseña el resto: te pide una clave de [Fireworks](https://app.fireworks.ai/settings/users/api-keys) y descarga los modelos de voz (unos 750 MB).
+
+| | | |
+| :--- | :--- | :--- |
+| **macOS 14** | [Apple silicon](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-macos-arm64.dmg) · [Intel](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-macos-x64.dmg) | Arrástralo a Aplicaciones. La primera vez, abre Ajustes del Sistema > Privacidad y seguridad y pulsa **Abrir igualmente**. |
+| **Windows 11** | [x64](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-windows-x64.exe) | Si Windows pregunta, pulsa **Más información** y luego **Ejecutar de todas formas**. |
+| **Linux** | [x64](https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-linux-x64.tar.gz) | Necesita [Hyprland](https://hypr.land) 0.57 o posterior. |
+
+En Arch:
+
+```bash
+sudo pacman -S --needed base-devel webkit2gtk-4.1 pipewire vulkan-icd-loader
+```
+
+```bash
+mkdir -p ~/.local && curl -fL https://github.com/AnnenkovLabs/flamewake/releases/latest/download/flamewake-linux-x64.tar.gz | tar -xzC ~/.local
+```
+
+<details>
+<summary><b>Compilarlo tú mismo</b></summary>
+
+<br>
+
+En Arch:
+
+```bash
+sudo pacman -S --needed base-devel rust cmake clang npm shaderc vulkan-headers spirv-headers webkit2gtk-4.1 pipewire
+```
 
 ```bash
 git clone https://github.com/AnnenkovLabs/flamewake.git
@@ -16,25 +43,7 @@ cd flamewake
 ./install.sh
 ```
 
-Después abre **Flamewake** en el menú de programas. Te pide una clave de [Fireworks](https://app.fireworks.ai/settings/users/api-keys), descarga los modelos de voz (unos 750 MB) y te enseña el resto.
-
-<details>
-<summary><b>Qué hace falta para compilar en Arch</b></summary>
-
-<br>
-
-```bash
-sudo pacman -S --needed base-devel rust cmake clang npm shaderc vulkan-headers spirv-headers webkit2gtk-4.1 pipewire
-```
-
-</details>
-
-<details>
-<summary><b>macOS 14 y Windows 11</b></summary>
-
-<br>
-
-Estas versiones son tempranas y se compilan a mano, con [Rust](https://rustup.rs) y [Node.js](https://nodejs.org):
+En macOS y Windows, con [Rust](https://rustup.rs), [CMake](https://cmake.org) y [Node.js](https://nodejs.org):
 
 ```bash
 git clone https://github.com/AnnenkovLabs/flamewake.git

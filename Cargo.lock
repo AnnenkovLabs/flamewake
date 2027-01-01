@@ -1049,12 +1049,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "exn"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "06d1f963905ff5a97dd4945a13168d13b22f552e1257468b1b6192184d380e29"
-
-[[package]]
 name = "fast_image_resize"
 version = "6.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1136,7 +1130,6 @@ dependencies = [
  "compio",
  "cyper-core",
  "dispatch2",
- "exn",
  "fast_image_resize",
  "futures-channel",
  "futures-util",
