@@ -1,6 +1,7 @@
 // The creature of the first evening: the flame from the logo. Before "Разжечь" it is a dark coal with two closed slits;
 // after it, the same body flares up, the eyes open and blink. The body is the logo's shape, filled by a fire shader.
 import { forwardRef, useEffect, useRef } from "react";
+import { context, lasting } from "./fire";
 import { useWords } from "./words";
 
 const BODY = "M92 22C100 62 150 78 178 112C190 92 188 76 180 60C212 88 222 124 218 158C212 204 176 234 130 234C80 234 44 202 42 156C41 128 54 108 68 92C72 108 80 116 90 118C104 92 106 54 92 22Z";
@@ -61,42 +62,44 @@ export const Creature = forwardRef<HTMLDivElement, { lit: boolean; still: boolea
 
   useEffect(() => {
     const el = canvas.current;
-    const gl = el?.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: "low-power" });
-    if (!el || !gl) return;
-    const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
-    const prog = gl.createProgram()!;
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
-    gl.linkProgram(prog);
-    gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, "a");
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const uT = gl.getUniformLocation(prog, "uTime"), uH = gl.getUniformLocation(prog, "uHeat"), uF = gl.getUniformLocation(prog, "uFlare");
-    const W = 188 * 1.5, H = 222 * 1.5;
-    el.width = W; el.height = H; gl.viewport(0, 0, W, H);
-    let raf = 0, last = performance.now(), time = 3, heat = 0;
-    const frame = (now: number) => {
-      raf = 0;
-      const w = want.current;
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      const target = w.lit ? 1 : 0;
-      heat = w.still ? target : heat + (target - heat) * (1 - Math.exp(-dt * 2.6));
-      if (!w.still) time += dt;
-      const flare = w.lit && !w.still ? Math.max(0, 1 - (now - w.at) / 1100) ** 2 : 0;
-      gl.uniform1f(uT, time); gl.uniform1f(uH, heat); gl.uniform1f(uF, flare);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      el.parentElement?.style.setProperty("--glow", String(0.12 + heat * 0.5 + flare * 0.3));
-      if (!document.hidden && (!w.still || Math.abs(target - heat) > 0.001)) raf = requestAnimationFrame(frame);
-    };
-    kick.current = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-    kick.current();
-    const vis = () => kick.current();
-    document.addEventListener("visibilitychange", vis);
-    return () => { cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", vis); };
+    return el ? lasting(el, () => {
+      const gl = context(el, { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: "low-power" });
+      if (!gl) return () => {};
+      const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+      const prog = gl.createProgram()!;
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, "a");
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const uT = gl.getUniformLocation(prog, "uTime"), uH = gl.getUniformLocation(prog, "uHeat"), uF = gl.getUniformLocation(prog, "uFlare");
+      const W = 188 * 1.5, H = 222 * 1.5;
+      el.width = W; el.height = H; gl.viewport(0, 0, W, H);
+      let raf = 0, last = performance.now(), time = 3, heat = 0;
+      const frame = (now: number) => {
+        raf = 0;
+        const w = want.current;
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        const target = w.lit ? 1 : 0;
+        heat = w.still ? target : heat + (target - heat) * (1 - Math.exp(-dt * 2.6));
+        if (!w.still) time += dt;
+        const flare = w.lit && !w.still ? Math.max(0, 1 - (now - w.at) / 1100) ** 2 : 0;
+        gl.uniform1f(uT, time); gl.uniform1f(uH, heat); gl.uniform1f(uF, flare);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        el.parentElement?.style.setProperty("--glow", String(0.12 + heat * 0.5 + flare * 0.3));
+        if (!document.hidden && (!w.still || Math.abs(target - heat) > 0.001)) raf = requestAnimationFrame(frame);
+      };
+      kick.current = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+      kick.current();
+      const vis = () => kick.current();
+      document.addEventListener("visibilitychange", vis);
+      return () => { cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", vis); };
+    }) : undefined;
   }, []);
 
   // the eyes follow the pointer by at most 2 px

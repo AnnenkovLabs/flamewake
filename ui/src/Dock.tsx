@@ -3,11 +3,11 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as R
 import { Liquid } from "liquid-gooey";
 import { MetalFx } from "metal-fx";
 import { Down, Mic, Plus, Stop, Up } from "./icons";
-import { Caps } from "./ui";
+import { Caps, Safe } from "./ui";
 import { onLevel, patch, pressAt, SAY_LIMIT, say, send, setSetting, useStore } from "./core";
 import { keyName, useWords } from "./words";
 import { Fuse, Notices } from "./Chips";
-import { canMetal } from "./metal";
+import "./metal";
 
 /** Holding the round button, or Space on it, talks. `hold` is shared with the first evening. */
 export function RoundButton({ metal = true, size = 68 }: { metal?: boolean; size?: number }) {
@@ -75,8 +75,8 @@ export function RoundButton({ metal = true, size = 68 }: { metal?: boolean; size
       </svg>
     </button>
   );
-  return metal && canMetal ? (
-    <MetalFx variant="circle" preset="gold" theme="dark" borderRadius={size / 2} ringCssPx={6} disableGlow className="molten" style={{ borderRadius: "50%" }}>{btn}</MetalFx>
+  return metal ? (
+    <Safe plain={btn}><MetalFx variant="circle" preset="gold" theme="dark" borderRadius={size / 2} ringCssPx={6} disableGlow className="molten" style={{ borderRadius: "50%" }}>{btn}</MetalFx></Safe>
   ) : btn;
 }
 

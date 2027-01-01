@@ -7,7 +7,7 @@ import { fireMayStart, openFireGate, startFire } from "./fire";
 import { Cross, Minimize } from "./icons";
 import { Evening, EveningBar, steps } from "./Evening";
 import { Memory } from "./Memory";
-import { canMetal } from "./metal";
+import { Safe } from "./ui";
 import { Settings } from "./Settings";
 import { Talk } from "./Talk";
 import { useWords } from "./words";
@@ -35,7 +35,7 @@ function Nav() {
   };
   return (
     <header className="chrome" onPointerDown={drag}>
-      <div className="brand" data-hidden={view === "e1"}>{canMetal ? <MetalText font="300 17px/1.2 Geologica, sans-serif" color="#ffc06a" strength={0.7} metalOpacity={0.55} innerShadow={null}>Flamewake</MetalText> : "Flamewake"}</div>
+      <div className="brand" data-hidden={view === "e1"}><Safe plain="Flamewake"><MetalText font="300 17px/1.2 Geologica, sans-serif" color="#ffc06a" strength={0.7} metalOpacity={0.55} innerShadow={null}>Flamewake</MetalText></Safe></div>
       {evening ? (
         <ol className="steps" aria-label={w.evening.stepsLabel}>
           {steps.map((s, i) => {
@@ -98,15 +98,18 @@ function Rooms({ still }: { still: boolean }) {
     const t = window.setTimeout(() => setSlots(target === 0 ? [view, null] : [null, view]), 4000);
     return () => window.clearTimeout(t);
   }, [view]);
+  const overlay = <div className="overlay">{evening && <EveningBar />}<Nav /></div>;
   return (
-    <DistortionWave
-      ref={handle} prewarm={false} className="waves" revealed={revealed} revealedContent={<div className="view"><Room view={slots[1]} /></div>}
-      palette={palette} type="vertical" source={wave ?? undefined} reducedMotion={still ? "always" : "never"}
-      waveStyle={{ amplitude: 26, aberration: 0.5, particleCount: 40, rimStrength: 0.5 }}
-      overlay={<div className="overlay">{evening && <EveningBar />}<Nav /></div>}
-    >
-      <div className="view"><Room view={slots[0]} /></div>
-    </DistortionWave>
+    <Safe plain={<div className="waves"><div className="view"><Room view={view} /></div>{overlay}</div>}>
+      <DistortionWave
+        ref={handle} prewarm={false} className="waves" revealed={revealed} revealedContent={<div className="view"><Room view={slots[1]} /></div>}
+        palette={palette} type="vertical" source={wave ?? undefined} reducedMotion={still ? "always" : "never"}
+        waveStyle={{ amplitude: 26, aberration: 0.5, particleCount: 40, rimStrength: 0.5 }}
+        overlay={overlay}
+      >
+        <div className="view"><Room view={slots[0]} /></div>
+      </DistortionWave>
+    </Safe>
   );
 }
 

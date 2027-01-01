@@ -1,6 +1,13 @@
 // Small shared controls: a row with a sentence, a switch, a segmented choice, a slider, removable words.
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Cross } from "./icons";
+
+/** Around an ornament that may throw, as metal-fx does without a working WebGL: then `plain` stands there and the page lives on. */
+export class Safe extends Component<{ plain: ReactNode; children: ReactNode }, { fell: boolean }> {
+  override state = { fell: false };
+  static getDerivedStateFromError() { return { fell: true }; }
+  override render() { return this.state.fell ? this.props.plain : this.props.children; }
+}
 
 /** A settings row: the title, one sentence, the control; flashes warm when its value was just saved. */
 export function Row({ title, lead, flash, note, children, wide }: { title: string; lead?: string; flash?: number; note?: string; children?: ReactNode; wide?: boolean }) {

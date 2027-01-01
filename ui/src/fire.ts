@@ -123,8 +123,29 @@ const gate = new Promise<void>((r) => { open = r; });
 export const fireMayStart = () => Promise.race([gate, new Promise<void>((r) => window.setTimeout(r, 4000))]);
 export const openFireGate = () => open();
 
-export function startFire(canvas: HTMLCanvasElement, dark: () => boolean, calm: () => boolean) {
-  const gl = canvas.getContext("webgl2", { premultipliedAlpha: true, alpha: true, antialias: false, powerPreference: "low-power" });
+/** A drawing context that works. Without a graphics card there is none, or it is there and already lost, and then every shader is null. */
+export function context(canvas: HTMLCanvasElement, options: WebGLContextAttributes) {
+  const gl = canvas.getContext("webgl2", options);
+  const probe = gl?.createShader(gl.VERTEX_SHADER);
+  if (!gl || !probe) return null;
+  gl.deleteShader(probe);
+  return gl;
+}
+
+/** Draws until the graphics card resets, as after sleep or a driver update, hides the dead canvas and draws again when the card is back. */
+export function lasting(canvas: HTMLCanvasElement, draw: () => () => void) {
+  let stop = draw();
+  const lost = (e: Event) => { e.preventDefault(); stop(); stop = () => {}; canvas.style.visibility = "hidden"; };
+  const back = () => { canvas.style.visibility = ""; stop(); stop = draw(); };
+  canvas.addEventListener("webglcontextlost", lost);
+  canvas.addEventListener("webglcontextrestored", back);
+  return () => { canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", back); stop(); };
+}
+
+export const startFire = (canvas: HTMLCanvasElement, dark: () => boolean, calm: () => boolean) => lasting(canvas, () => burn(canvas, dark, calm));
+
+function burn(canvas: HTMLCanvasElement, dark: () => boolean, calm: () => boolean) {
+  const gl = context(canvas, { premultipliedAlpha: true, alpha: true, antialias: false, powerPreference: "low-power" });
   if (!gl) return () => {};
   const sh = (type: number, src: string) => {
     const s = gl.createShader(type)!;
@@ -247,7 +268,6 @@ export function startFire(canvas: HTMLCanvasElement, dark: () => boolean, calm: 
   document.addEventListener("pointerleave", onLeave);
   window.addEventListener("resize", wake);
   document.addEventListener("visibilitychange", onVis);
-  canvas.addEventListener("webglcontextlost", (e) => e.preventDefault());
   wake();
   return () => {
     running = false;
