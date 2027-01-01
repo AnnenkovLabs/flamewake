@@ -1,3 +1,6 @@
+// Without this Windows opens a console next to the window.
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
 mod action;
 mod agent;
 mod body;

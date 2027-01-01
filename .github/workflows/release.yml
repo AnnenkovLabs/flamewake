@@ -1,0 +1,115 @@
+# Builds Flamewake for every system. A tag v* also publishes the files as a release.
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+    branches: [build]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, os: ubuntu-24.04 }
+          - { name: macos-arm64, os: macos-15 }
+          - { name: macos-x64, os: macos-15-intel }
+          - { name: windows-x64, os: windows-2025 }
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "14.0"
+      # Without this the speech library is tuned to the processor of the build server and crashes on others.
+      TRANSCRIBE_CMAKE_ARGS: ${{ !startsWith(matrix.os, 'macos') && '-DGGML_NATIVE=OFF -DGGML_SSE42=ON -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_BMI2=ON -DGGML_FMA=ON -DGGML_F16C=ON' || '' }}
+      # Windows has no C++ runtime of its own.
+      RUSTFLAGS: ${{ matrix.name == 'windows-x64' && '-C target-feature=+crt-static' || '' }}
+      FLAMEWAKE_HOME: ${{ github.workspace }}/home
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: System packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpipewire-0.3-dev libwayland-dev libfontconfig1-dev libvulkan-dev glslc spirv-headers clang libclang-dev cmake pkg-config libwebkit2gtk-4.1-dev bubblewrap xvfb imagemagick mesa-vulkan-drivers
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: rustup update stable --no-self-update && rustup default stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.name }}
+          cache-on-failure: true
+      - name: The page
+        run: npm --prefix ui ci && npm --prefix ui run build
+      - run: cargo build --release --locked
+      - run: cargo test --release --locked
+      - name: Package for Linux
+        if: runner.os == 'Linux'
+        run: |
+          install -Dm755 target/release/flamewake pack/bin/flamewake
+          install -Dm644 assets/flamewake.desktop pack/share/applications/flamewake.desktop
+          install -Dm644 assets/flamewake.svg pack/share/icons/hicolor/scalable/apps/flamewake.svg
+          install -Dm644 LICENSE pack/share/licenses/flamewake/LICENSE
+          mkdir out && tar -C pack --owner=0 --group=0 -czf out/flamewake-${{ matrix.name }}.tar.gz bin share
+      - name: Package for macOS
+        if: runner.os == 'macOS'
+        run: |
+          app=pack/Flamewake.app/Contents
+          mkdir -p $app/MacOS $app/Resources out
+          cp target/release/flamewake $app/MacOS/
+          cp packaging/flamewake.icns LICENSE $app/Resources/
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          sed "s/VERSION/$version/" packaging/Info.plist > $app/Info.plist
+          codesign --force --sign - pack/Flamewake.app
+          codesign --verify --strict pack/Flamewake.app
+          ln -s /Applications pack/Applications
+          hdiutil create -volname Flamewake -srcfolder pack -format UDZO out/flamewake-${{ matrix.name }}.dmg
+      - name: Package for Windows
+        if: runner.os == 'Windows'
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          iscc=$(cygpath 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe')
+          [ -f "$iscc" ] || choco install innosetup -y --no-progress
+          MSYS2_ARG_CONV_EXCL='*' "$iscc" "/DVersion=$version" 'packaging\flamewake.iss'
+      - name: Start what was packaged
+        timeout-minutes: 5
+        run: packaging/smoke.sh out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: seen-${{ matrix.name }}
+          path: seen
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flamewake-${{ matrix.name }}
+          path: out
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: flamewake-*
+          path: out
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+          cd out && sha256sum flamewake-* > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" * --title "Flamewake ${GITHUB_REF_NAME#v}" --notes-file ../docs/releases/"${GITHUB_REF_NAME#v}".md

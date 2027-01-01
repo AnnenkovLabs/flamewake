@@ -77,7 +77,11 @@ fn fetch_models(progress: impl Fn(f32)) -> Result<(), String> {
             let part = dir.join(format!("{name}.part"));
             if size(&part) != bytes {
                 // A line that says nothing for a minute is given up.
-                let curl = Command::new("curl")
+                let mut curl = Command::new("curl");
+                // No console window: CREATE_NO_WINDOW.
+                #[cfg(windows)]
+                std::os::windows::process::CommandExt::creation_flags(&mut curl, 0x0800_0000);
+                let curl = curl
                     .args(["-fL", "--connect-timeout", "30", "--speed-limit", "1024", "--speed-time", "60", "-C", "-", "-o"])
                     .arg(&part).arg(url).stdout(std::process::Stdio::null()).spawn().map_err(error)?;
                 *CURL.lock().unwrap() = Some(curl);

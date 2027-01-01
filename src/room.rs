@@ -222,6 +222,8 @@ pub fn run(mut open: bool, soul: impl FnOnce(Room, UnboundedReceiver<Ask>) + Sen
         let message = match event {
             Event::UserEvent(message) => message,
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => Message::Show(false),
+            // A click in the Dock.
+            Event::Reopen { .. } => Message::Show(true),
             Event::MainEventsCleared if ready && !script.is_empty() => {
                 let _ = view.evaluate_script(&script);
                 script.clear();
